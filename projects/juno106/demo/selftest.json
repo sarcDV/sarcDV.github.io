@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "title": "SELFTEST OK",
+  "raw": "SELFTEST {\n  \"ok\": true,\n  \"peak\": 0.32,\n  \"rms\": 0.0785,\n  \"stereo\": 0.0802,\n  \"sampleRate\": 48000,\n  \"controls\": 32,\n  \"patches\": 64\n}",
+  "selftest": {
+    "ok": true,
+    "peak": 0.32,
+    "rms": 0.0785,
+    "stereo": 0.0802,
+    "sampleRate": 48000,
+    "controls": 32,
+    "patches": 64
+  },
+  "screenshot": "demo/ui.png"
+}

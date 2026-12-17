@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PROBE</title></head>
+<body><pre id="log"></pre>
+<script>
+const log = (s) => {
+  document.getElementById('log').textContent += s + '\n';
+  document.title = s;
+};
+const url = new URL('../dist/juno-worklet.js', location.href).href;
+log('start');
+
+async function probeOffline() {
+  log('offline: ctx');
+  const ctx = new OfflineAudioContext(2, 48000, 48000);
+  log('offline: addModule');
+  try {
+    await ctx.audioWorklet.addModule(url);
+    log('offline: module loaded');
+    const node = new AudioWorkletNode(ctx, 'juno-106', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { params: { chorus: 'ii' }, notes: [60] } });
+    node.connect(ctx.destination);
+    log('offline: rendering');
+    const buf = await ctx.startRendering();
+    const L = buf.getChannelData(0);
+    let peak = 0; for (const v of L) peak = Math.max(peak, Math.abs(v));
+    log('offline: rendered peak=' + peak.toFixed(4));
+    document.title = 'PROBE DONE ' + peak.toFixed(4);
+  } catch (e) {
+    log('offline: ERROR ' + e.message);
+    document.title = 'PROBE ERROR';
+  }
+}
+probeOffline();
+setTimeout(() => log('timeout-2s'), 2000);
+</script>
+</body></html>
