@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JUNO-106 — Virtual Analog Polyphonic Synthesizer</title>
+<meta name="description" content="A high-fidelity virtual Roland Juno-106 built with the Web Audio API and AudioWorklet.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231a1a1e'/%3E%3Crect x='10' y='14' width='44' height='7' fill='%23e33'/%3E%3Crect x='10' y='25' width='44' height='7' fill='%23f80'/%3E%3Crect x='10' y='36' width='44' height='7' fill='%23fc0'/%3E%3Crect x='10' y='47' width='44' height='7' fill='%2339c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="room">
+  <div class="synth">
+    <div class="cheek left" aria-hidden="true"></div>
+
+    <div class="panel">
+      <header class="brand">
+        <div class="brand-main">
+          <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="brand-text">
+            <h1>JUNO<span>-106</span></h1>
+            <p>PROGRAMMABLE POLYPHONIC SYNTHESIZER</p>
+          </div>
+        </div>
+        <div class="brand-meta">
+          <div class="status-chip" title="Audio engine status">
+            <span class="led" id="audio-led"></span>
+            <span id="audio-status">AUDIO: CLICK TO START</span>
+          </div>
+          <div class="status-chip" title="MIDI status">
+            <span class="led" id="midi-led"></span>
+            <span id="midi-status">MIDI: OFF</span>
+          </div>
+          <div class="meter" title="Output level"><span id="meter-bar"></span></div>
+          <button id="panic-btn" class="panic" title="All notes off">PANIC</button>
+        </div>
+      </header>
+
+      <div class="panel-grid">
+        <section class="section" id="sec-lfo">
+          <h2><span>LFO</span></h2>
+          <div class="row" id="lfo-controls"></div>
+        </section>
+
+        <section class="section" id="sec-dco">
+          <h2><span>DCO</span></h2>
+          <div class="row" id="dco-controls"></div>
+        </section>
+
+        <section class="section" id="sec-hpf">
+          <h2><span>HPF</span></h2>
+          <div class="row hpf-row" id="hpf-controls"></div>
+        </section>
+
+        <section class="section" id="sec-vcf">
+          <h2><span>VCF</span></h2>
+          <div class="row" id="vcf-controls"></div>
+        </section>
+
+        <section class="section" id="sec-vca">
+          <h2><span>VCA</span></h2>
+          <div class="row" id="vca-controls"></div>
+        </section>
+
+        <section class="section" id="sec-env">
+          <h2><span>ENV</span></h2>
+          <div class="row" id="env-controls"></div>
+        </section>
+
+        <section class="section" id="sec-chorus">
+          <h2><span>CHORUS</span></h2>
+          <div class="row" id="chorus-controls"></div>
+        </section>
+      </div>
+
+      <div class="lower-grid">
+        <section class="section" id="sec-memory">
+          <h2><span>PROGRAM MEMORY</span></h2>
+          <div class="memory-body">
+            <div class="memory-left">
+              <div class="bank-row" id="bank-row"></div>
+              <div class="patch-row" id="patch-row"></div>
+              <div class="memory-status" id="memory-status">MANUAL MODE · 8 BANKS × 8 PATCHES</div>
+            </div>
+            <div class="memory-right">
+              <div class="patch-display">
+                <div class="patch-id" id="patch-id">MAN</div>
+                <div class="patch-name" id="patch-name">MANUAL PANEL</div>
+                <div class="patch-mode" id="patch-mode">MANUAL</div>
+              </div>
+              <div class="memory-buttons">
+                <button id="btn-write" class="panel-btn">WRITE</button>
+                <button id="btn-verify" class="panel-btn">VERIFY</button>
+                <button id="btn-save" class="panel-btn">SAVE</button>
+                <button id="btn-manual" class="panel-btn">MANUAL</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="sec-midi">
+          <h2><span>MIDI</span></h2>
+          <div class="midi-grid">
+            <button id="midi-enable" class="panel-btn wide">ENABLE MIDI</button>
+            <label class="midi-label">IN <select id="midi-input"></select></label>
+            <label class="midi-label">OUT <select id="midi-output"></select></label>
+            <label class="midi-label">CH <select id="midi-channel"></select></label>
+            <div class="midi-toggles">
+              <button id="midi-out" class="toggle-btn"><span class="toggle-led"></span><span class="toggle-label">OUT</span></button>
+              <button id="midi-thru" class="toggle-btn"><span class="toggle-led"></span><span class="toggle-label">THRU</span></button>
+            </div>
+            <div class="midi-status" id="midi-status-text">MIDI OFF</div>
+          </div>
+        </section>
+
+        <section class="section" id="sec-perform">
+          <h2><span>PERFORM</span></h2>
+          <div class="row perform-row" id="perform-controls"></div>
+        </section>
+      </div>
+
+      <div class="keybed">
+        <div class="levers" id="levers"></div>
+        <div class="keys-wrap">
+          <div id="keyboard"></div>
+          <div class="key-help">COMPUTER KEYS: A–J / W–U &nbsp;·&nbsp; OCTAVE: Z / X</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cheek right" aria-hidden="true"></div>
+  </div>
+
+  <footer class="foot">
+    <span>VIRTUAL JUNO-106</span>
+    <span>6-VOICE · DCO + SUB · 2-POLE VCF · STEREO BBD CHORUS</span>
+    <span>WEB AUDIO / AUDIOWORKLET</span>
+  </footer>
+</div>
+
+<div id="selftest" class="selftest" aria-live="polite"></div>
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>
